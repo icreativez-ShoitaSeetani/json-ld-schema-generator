@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>JSON-LD Schema Generator | Structured Data Tool</title>
+  <style>
+    /* ----- GLOBAL RESET & MODERN CSS STYLING ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* modern gradient background + smooth font rendering */
+    body {
+      background: linear-gradient(145deg, #f0f4fc 0%, #e6edf7 100%);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* main card container — responsive, soft shadows */
+    .schema-card {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(0px);
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0,0,0,0.05);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    /* header area with accent */
+    .card-header {
+      background: #1e2b3c;
+      padding: 1.8rem 2rem;
+      color: white;
+    }
+
+    .card-header h1 {
+      font-weight: 600;
+      font-size: 1.8rem;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-header h1::before {
+      content: "🧩";
+      font-size: 1.8rem;
+    }
+
+    .card-header p {
+      margin-top: 0.5rem;
+      opacity: 0.85;
+      font-size: 0.95rem;
+    }
+
+    /* main content */
+    .card-content {
+      padding: 2rem;
+    }
+
+    /* input group styling */
+    .input-group {
+      margin-bottom: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .input-group label {
+      font-weight: 600;
+      color: #1e2b3c;
+      font-size: 0.9rem;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-group label i {
+      font-weight: normal;
+      font-size: 1.1rem;
+    }
+
+    /* modern input fields */
+    .input-group input, 
+    .input-group textarea {
+      padding: 0.85rem 1rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 1rem;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.2s;
+      background: #ffffff;
+      outline: none;
+      color: #0f172a;
+    }
+
+    .input-group input:focus,
+    .input-group textarea:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .input-group textarea {
+      resize: vertical;
+      min-height: 85px;
+    }
+
+    /* two column for buttons row */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 2rem 0 1.8rem 0;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* primary & secondary buttons */
+    .btn {
+      border: none;
+      font-weight: 600;
+      padding: 0.8rem 1.8rem;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: white;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .btn-primary {
+      background: #1e2b3c;
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: #0f1e2c;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    /* output area styling */
+    .output-section {
+      margin-top: 0.8rem;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+    }
+
+    .output-header h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    /* copy feedback badge */
+    .copy-feedback {
+      font-size: 0.75rem;
+      background: #e6f7e6;
+      color: #2e7d32;
+      padding: 0.2rem 0.7rem;
+      border-radius: 40px;
+      transition: opacity 0.2s;
+    }
+
+    /* json code block */
+    .json-output {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1.4rem;
+      border-radius: 1.2rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+      max-height: 380px;
+      overflow-y: auto;
+      border: 1px solid #334155;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    /* empty state style */
+    .placeholder-message {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    /* responsive adjustments (mobile-first approach) */
+    @media (max-width: 640px) {
+      body {
+        padding: 1rem;
+      }
+      .card-content {
+        padding: 1.5rem;
+      }
+      .card-header {
+        padding: 1.2rem 1.5rem;
+      }
+      .btn {
+        padding: 0.7rem 1.3rem;
+        font-size: 0.85rem;
+      }
+      .json-output {
+        font-size: 0.75rem;
+        padding: 1rem;
+      }
+      .action-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn {
+        justify-content: center;
+      }
+    }
+
+    /* small custom hint */
+    .hint {
+      font-size: 0.7rem;
+      color: #5b6e8c;
+      margin-top: 0.2rem;
+    }
+
+    footer {
+      background: #f8fafc;
+      border-top: 1px solid #e2edf2;
+      padding: 0.9rem 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+
+<div class="schema-card">
+  <div class="card-header">
+    <h1>JSON-LD Schema Generator</h1>
+    <p>Create structured data for your organization / website • Schema.org compliant</p>
+  </div>
+
+  <div class="card-content">
+    <!-- INPUT FIELDS: Name, Description, Website URL (requirements) -->
+    <div class="input-group">
+      <label>🏢 <strong>Name</strong> (Organization / Business name)</label>
+      <input type="text" id="orgName" placeholder="e.g., Acme Corporation" autocomplete="off">
+    </div>
+
+    <div class="input-group">
+      <label>📄 <strong>Description</strong></label>
+      <textarea id="orgDescription" placeholder="Describe what your organization does, mission, or services..."></textarea>
+    </div>
+
+    <div class="input-group">
+      <label>🌐 <strong>Website URL</strong></label>
+      <input type="url" id="orgUrl" placeholder="https://www.example.com" autocomplete="off">
+    </div>
+
+    <!-- Action row: Generate + Copy buttons -->
+    <div class="action-row">
+      <button class="btn btn-primary" id="generateBtn">✨ Generate Schema</button>
+      <button class="btn btn-secondary" id="copyBtn">📋 Copy to Clipboard</button>
+    </div>
+
+    <!-- OUTPUT SECTION: where JSON-LD schema will be shown -->
+    <div class="output-section">
+      <div class="output-header">
+        <h3>🔍 Generated JSON-LD (Schema.org)</h3>
+        <span id="copyFeedback" class="copy-feedback" style="opacity: 0;">Copied!</span>
+      </div>
+      <div id="jsonOutputBox" class="json-output">
+        <!-- Initial placeholder text -->
+        <span class="placeholder-message">📌 Fill in the fields above and click "Generate Schema"</span>
+      </div>
+    </div>
+  </div>
+  <footer>
+    ⚡ Schema type: Organization | Valid JSON-LD ready for Google & SEO tools
+  </footer>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  //  JSON-LD SCHEMA GENERATOR TOOL (vanilla JS)
+  //  - Builds Organization schema based on user inputs
+  //  - Outputs pretty printed JSON-LD
+  //  - Includes copy-to-clipboard with feedback
+  //  - Fully responsive and mobile friendly
+  // ------------------------------------------------------------------
+
+  // Grab DOM elements
+  const nameInput = document.getElementById('orgName');
+  const descInput = document.getElementById('orgDescription');
+  const urlInput = document.getElementById('orgUrl');
+  const generateBtn = document.getElementById('generateBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const jsonOutputDiv = document.getElementById('jsonOutputBox');
+  const copyFeedbackSpan = document.getElementById('copyFeedback');
+
+  // Helper: format JSON with indentation (2 spaces) for readability
+  function formatJSON(jsonObject) {
+    return JSON.stringify(jsonObject, null, 2);
+  }
+
+  // Core function: generate JSON-LD schema (Organization type)
+  // Based on Schema.org/Organization vocabulary
+  // Includes required properties: name, url, description (if provided)
+  function generateOrganizationSchema() {
+    // Get trimmed values from inputs
+    let name = nameInput.value.trim();
+    let description = descInput.value.trim();
+    let websiteUrl = urlInput.value.trim();
+
+    // Base schema object with @context and @type
+    // According to JSON-LD spec and Schema.org
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+    };
+
+    // Add name if not empty, otherwise use fallback (but still show structure)
+    if (name !== "") {
+      schema.name = name;
+    } else {
+      // We can still generate but note missing name is optional? But better provide hint
+      // For UX we include a default placeholder (not recommended for production but tool allows)
+      schema.name = "[Organization Name]";
+    }
+
+    // Add description if provided (optional but useful)
+    if (description !== "") {
+      schema.description = description;
+    }
+
+    // Add url if provided and valid URL format (basic check)
+    if (websiteUrl !== "") {
+      // Simple URL validation (doesn't have to be perfect but ensures format)
+      // if user enters incomplete url, we still store it, but we can prepend https? optional
+      let finalUrl = websiteUrl;
+      if (!websiteUrl.startsWith('http://') && !websiteUrl.startsWith('https://')) {
+        // Smart fallback: assume https for cleaner schema
+        finalUrl = 'https://' + websiteUrl;
+      }
+      schema.url = finalUrl;
+    }
+
+    // Optional: add "sameAs" could be extended but we keep clean as per requirements
+    // For better SEO, we could add but requirement only name, description, URL. That's perfect.
+
+    // Return the complete JSON-LD object
+    return schema;
+  }
+
+  // Function to render generated schema into the output box with pretty formatting
+  function renderSchema() {
+    // 1. Generate fresh schema object from current input fields
+    const schemaObj = generateOrganizationSchema();
+    
+    // 2. Convert to formatted JSON string
+    const prettyJson = formatJSON(schemaObj);
+    
+    // 3. Insert into output div (preserve formatting, use monospace)
+    // We'll wrap inside <pre> like behaviour but div with white-space: pre-wrap already
+    jsonOutputDiv.textContent = prettyJson;
+    
+    // 4. Optional: If all fields empty, show small note but keep JSON structure (makes sense)
+    // Check if all required meaningful fields missing (except name placeholder)
+    const hasName = nameInput.value.trim() !== "";
+    const hasDesc = descInput.value.trim() !== "";
+    const hasUrl = urlInput.value.trim() !== "";
+    if (!hasName && !hasDesc && !hasUrl) {
+      // It still shows default name, but we can add a subtle hint (not error)
+      // However, we still keep as is; but for clarity we might keep, but user sees placeholder.
+      // We'll add small note in console? Not needed, UI is clear.
+    }
+  }
+
+  // --- COPY TO CLIPBOARD functionality with visual feedback ---
+  async function copyToClipboard() {
+    // Get current text content from output div (the formatted JSON)
+    const jsonText = jsonOutputDiv.textContent;
+    
+    // If output shows placeholder message (contains default instruction) -> show warning/feedback
+    if (jsonText.includes("Fill in the fields above") || jsonText === "") {
+      // Show temporary error feedback but not intrusive
+      copyFeedbackSpan.textContent = "⚠️ Generate schema first!";
+      copyFeedbackSpan.style.opacity = "1";
+      copyFeedbackSpan.style.backgroundColor = "#fff3e0";
+      copyFeedbackSpan.style.color = "#c2410c";
+      setTimeout(() => {
+        copyFeedbackSpan.style.opacity = "0";
+        setTimeout(() => {
+          copyFeedbackSpan.textContent = "Copied!";
+          copyFeedbackSpan.style.backgroundColor = "#e6f7e6";
+          copyFeedbackSpan.style.color = "#2e7d32";
+        }, 300);
+      }, 1800);
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(jsonText);
+      // Success feedback
+      copyFeedbackSpan.textContent = "✅ Copied!";
+      copyFeedbackSpan.style.opacity = "1";
+      copyFeedbackSpan.style.backgroundColor = "#d4edda";
+      copyFeedbackSpan.style.color = "#155724";
+      // Fade out after 2 seconds
+      setTimeout(() => {
+        copyFeedbackSpan.style.opacity = "0";
+        // Reset text after fade for next usage
+        setTimeout(() => {
+          copyFeedbackSpan.textContent = "Copied!";
+          copyFeedbackSpan.style.backgroundColor = "#e6f7e6";
+          copyFeedbackSpan.style.color = "#2e7d32";
+        }, 200);
+      }, 1800);
+    } catch (err) {
+      console.error('Clipboard copy failed:', err);
+      copyFeedbackSpan.textContent = "❌ Copy failed";
+      copyFeedbackSpan.style.opacity = "1";
+      copyFeedbackSpan.style.backgroundColor = "#ffe6e6";
+      copyFeedbackSpan.style.color = "#b91c1c";
+      setTimeout(() => {
+        copyFeedbackSpan.style.opacity = "0";
+        setTimeout(() => {
+          copyFeedbackSpan.textContent = "Copied!";
+          copyFeedbackSpan.style.backgroundColor = "#e6f7e6";
+          copyFeedbackSpan.style.color = "#2e7d32";
+        }, 300);
+      }, 1800);
+    }
+  }
+
+  // Additional helper: auto-update after generation? Not needed, we'll generate on click
+  // but we can also provide a "live preview"? But spec says click button -> generate.
+  // So explicit generate action.
+
+  // Event listener for Generate Schema button
+  generateBtn.addEventListener('click', () => {
+    renderSchema();
+    // Optional: slight scroll or visual feedback (not needed but nice)
+    // Also reset copy feedback if needed (just to keep UX tidy)
+    copyFeedbackSpan.style.opacity = "0";
+  });
+
+  // Event listener for Copy to Clipboard button
+  copyBtn.addEventListener('click', () => {
+    copyToClipboard();
+  });
+
+  // Optional: When page loads, we could optionally generate a demo / empty state? 
+  // but we keep output area showing placeholder until first generate.
+  // To improve UX, we can optionally auto-generate if any default demo? not needed.
+  // However, we can prefill with example data for demonstration? Not required, but nice for first-time user.
+  // To showcase functionality, we set prefilled sample data (but not mandatory). For better user understanding, 
+  // I'll prefill some dummy example (respectful) but not overwriting user experience: 
+  // Setting example values (optional) to demonstrate the tool. (Does not affect requirements, but helps see how it works)
+  // We'll set sample values only if inputs are empty initially (helps new visitors)
+  // This is not mandatory but makes tool more welcoming without breaking anything.
+  if (nameInput.value === "" && descInput.value === "" && urlInput.value === "") {
+    // Set friendly example data (users can modify)
+    nameInput.value = "CreativeStudio";
+    descInput.value = "Award-winning design & development agency focused on digital experiences.";
+    urlInput.value = "www.creativestudio.example";
+    // However, we do NOT automatically generate schema on load, because spec requires user click.
+    // But we keep fields filled so they see potential usage. So output stays placeholder until generate click.
+    // That's perfectly aligned: user still needs to click "Generate Schema". Good.
+  }
+
+  // small bonus: If user wants to reset? not needed, but ok.
+
+  // Additional: Prevent XSS / security: textContent automatically escapes, safe.
+  // All good.
+  // Also we handle 'enter' key to generate? Optional, but not mandatory, but we add small UX: pressing Enter on any field triggers Generate?
+  // Not required but enhances user friendliness (makes tool feel polished)
+  function handleKeyPress(e) {
+    if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      // But we must avoid submitting forms (no form exists) but prevent if inside any form? not needed.
+      // However to prevent accidental newline in textarea: Enter in textarea usually adds newline, we shouldn't interfere.
+      // Only for inputs (single-line) it's nice to generate. And for textarea, we allow shift+enter? Better to not override default newline.
+      // For better UX: if target is input (text, url) trigger generate. For textarea only if ctrl+enter? Simpler: just generate on 'Enter' for input fields only.
+      if (e.target.tagName === 'INPUT') {
+        e.preventDefault();  // prevent any weird side effects
+        renderSchema();
+      }
+      // For textarea, we don't generate on Enter to allow line breaks
+    }
+  }
+  document.addEventListener('keypress', handleKeyPress);
+  
+  // Also if user wants to manually generate after modification, button is there.
+  // final touches: make sure responsive copy works on mobile (clipboard API works on modern mobile browsers)
+  // Also note: we need to ensure that after generate, schema URL validation makes sense (adds https if missing)
+  // additional test: generate schema should reflect current data each time.
+</script>
+</body>
+</html>
